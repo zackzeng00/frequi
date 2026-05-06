@@ -1,11 +1,14 @@
-forceexit
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
 import type { MsgBoxObject } from '@/components/general/MessageBox.vue';
 import type MessageBox from '@/components/general/MessageBox.vue';
 
 import type { ForceExitPayload } from '@/types';
 
 import ForceEntryForm from './ForceEntryForm.vue';
+
+const { t } = useI18n();
 
 const botStore = useBotStore();
 const forceEnter = ref<boolean>(false);
@@ -17,8 +20,8 @@ const isRunning = computed((): boolean => {
 
 const handleStopBot = () => {
   const msg: MsgBoxObject = {
-    title: 'Stop Bot',
-    message: 'Stop the bot loop from running?',
+    title: t('controls.stopTrading'),
+    message: t('controls.confirmStopTrading'),
     accept: () => {
       botStore.activeBot.stopBot();
     },
@@ -28,9 +31,8 @@ const handleStopBot = () => {
 
 const handleStopBuy = () => {
   const msg: MsgBoxObject = {
-    title: 'Pause - Stop Entering',
-    message:
-      'Freqtrade will continue to handle open trades, but will not enter new trades or increase position sizes.',
+    title: t('controls.pause'),
+    message: t('controls.confirmStopBuy'),
     accept: () => {
       botStore.activeBot.stopBuy();
     },
@@ -40,8 +42,8 @@ const handleStopBuy = () => {
 
 const handleReloadConfig = () => {
   const msg: MsgBoxObject = {
-    title: 'Reload',
-    message: 'Reload configuration (including strategy)?',
+    title: t('controls.reloadConfig'),
+    message: t('controls.confirmReloadConfig'),
     accept: () => {
       console.log('reload...');
       botStore.activeBot.reloadConfig();
@@ -52,8 +54,8 @@ const handleReloadConfig = () => {
 
 const handleForceExit = () => {
   const msg: MsgBoxObject = {
-    title: 'ForceExit all',
-    message: 'Really forceexit ALL trades?',
+    title: t('controls.forceExitAll'),
+    message: t('controls.confirmForceExitAll'),
     accept: () => {
       const payload: ForceExitPayload = {
         tradeid: 'all',
@@ -72,7 +74,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="!botStore.activeBot.isTrading || isRunning"
-      title="Start Trading"
+      :title="t('controls.startTrading')"
       @click="botStore.activeBot.startBot()"
     >
       <template #icon>
@@ -83,7 +85,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Stop Trading - Also stops handling open trades."
+      :title="t('controls.stopTrading')"
       @click="handleStopBot()"
     >
       <template #icon>
@@ -94,7 +96,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Pause (StopBuy) - Freqtrade will continue to handle open trades, but will not enter new trades or increase position sizes."
+      :title="t('controls.pause')"
       @click="handleStopBuy()"
     >
       <template #icon>
@@ -105,7 +107,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="!botStore.activeBot.isTrading"
-      title="Reload Config - reloads configuration including strategy, resetting all settings changed on the fly."
+      :title="t('controls.reloadConfig')"
       @click="handleReloadConfig()"
     >
       <template #icon>
@@ -116,7 +118,7 @@ const handleForceExit = () => {
       severity="secondary"
       size="large"
       :disabled="!botStore.activeBot.isTrading"
-      title="Force exit all"
+      :title="t('controls.forceExitAll')"
       @click="handleForceExit()"
     >
       <template #icon>
@@ -128,7 +130,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Force enter - Immediately enter a trade at an optional price. Exits are then handled according to strategy rules."
+      :title="t('tradeActions.forceEntry')"
       @click="forceEnter = true"
     >
       <template #icon>
@@ -140,7 +142,7 @@ const handleForceExit = () => {
       size="large"
       severity="secondary"
       :disabled="botStore.activeBot.isTrading"
-      title="Start Trading mode"
+      :title="t('controls.startTrading')"
       @click="botStore.activeBot.startTrade()"
     >
       <template #icon>

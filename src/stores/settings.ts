@@ -38,6 +38,7 @@ export const useSettingsStore = defineStore('uiSettings', {
       multiPaneButtonsShowText: false,
       multiPairSelection: false,
       backtestAdditionalMetrics: ['profit_factor', 'expectancy'] as string[],
+      language: 'en' as 'en' | 'zh-CN',
     };
   },
   getters: {

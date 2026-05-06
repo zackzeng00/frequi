@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import Favico from 'favico.js';
 
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import Menu from 'primevue/menu';
 import type { MenuItem } from 'primevue/menuitem';
 import { breakpointsTailwind } from '@vueuse/core';
+
+const { t } = useI18n();
 
 const botStore = useBotStore();
 
@@ -99,59 +102,55 @@ watch(
   },
 );
 
-// Navigation items array
-const navItems = ref([
+// Navigation items array — computed so labels react to locale changes
+const navItems = computed(() => [
   {
-    label: 'Trade',
+    label: t('nav.trade'),
     to: '/trade',
-    visible: computed(() => !botStore.canRunBacktest),
+    visible: !botStore.canRunBacktest,
     icon: 'i-mdi-currency-usd',
   },
   {
-    label: 'Dashboard',
+    label: t('nav.dashboard'),
     to: '/dashboard',
-    visible: computed(() => !botStore.canRunBacktest),
+    visible: !botStore.canRunBacktest,
     icon: 'i-mdi-view-dashboard',
   },
   {
-    label: 'Chart',
+    label: t('nav.chart'),
     to: '/graph',
     icon: 'i-mdi-chart-line',
   },
   {
-    label: 'Logs',
+    label: t('nav.logs'),
     to: '/logs',
     icon: 'i-mdi-format-list-bulleted',
   },
   {
-    label: 'Settings',
+    label: t('nav.settings'),
     to: '/settings',
     mobileOnly: true,
     icon: 'i-mdi-cog',
   },
   {
-    label: 'Backtest',
+    label: t('nav.backtest'),
     to: '/backtest',
-    visible: computed(() => botStore.canRunBacktest),
+    visible: botStore.canRunBacktest,
     icon: 'i-mdi-currency-usd',
   },
   {
-    label: 'Download Data',
+    label: t('nav.downloadData'),
     to: '/download_data',
-    visible: computed(
-      () => botStore.isWebserverMode && botStore.activeBot.botFeatures.downloadDataView,
-    ),
+    visible: botStore.isWebserverMode && botStore.activeBot.botFeatures.downloadDataView,
     icon: 'i-mdi-download',
   },
   {
-    label: 'Pairlist Config',
+    label: t('nav.pairlistConfig'),
     to: '/pairlist_config',
     icon: 'i-mdi-format-list-numbered-rtl',
-    visible: computed(
-      () =>
-        (botStore.activeBot?.isWebserverMode ?? false) &&
-        botStore.activeBot.botFeatures.pairlistConfig,
-    ),
+    visible:
+      (botStore.activeBot?.isWebserverMode ?? false) &&
+      botStore.activeBot.botFeatures.pairlistConfig,
   },
 ]);
 
@@ -161,12 +160,12 @@ const menuItems = computed<MenuItem[]>(() => [
     disabled: true,
   },
   {
-    label: 'Settings',
+    label: t('nav.settings'),
     icon: 'i-mdi-cog',
     command: () => router.push('/settings'),
   },
   {
-    label: 'Lock dynamic Layout',
+    label: layoutStore.layoutLocked ? t('nav.unlockLayout') : t('nav.lockLayout'),
     checkbox: true,
     checked: layoutStore.layoutLocked,
     command: () => {
@@ -174,12 +173,12 @@ const menuItems = computed<MenuItem[]>(() => [
     },
   },
   {
-    label: 'Reset Layout',
+    label: t('nav.resetLayout'),
     icon: 'i-mdi-lock-reset',
     command: resetDynamicLayout,
   },
   {
-    label: 'Logout',
+    label: t('nav.logout'),
     icon: 'i-mdi-logout',
     command: clickLogout,
     visible: botStore.hasBots && botStore.botCount === 1,
@@ -212,6 +211,7 @@ const drawerVisible = ref(false);
           >
             {{ item.label }}
           </RouterLink>
+          <LanguageSelect />
           <ThemeSelect />
         </div>
 
@@ -255,14 +255,14 @@ const drawerVisible = ref(false);
             <span class="text-sm me-2">
               {{
                 (botStore.activeBotorUndefined && botStore.activeBotorUndefined.botName) ||
-                'No bot selected'
+                t('nav.selectBot')
               }}
             </span>
             <span v-if="botStore.botCount === 1">
               {{
                 botStore.activeBotorUndefined && botStore.activeBotorUndefined.isBotOnline
-                  ? 'Online'
-                  : 'Offline'
+                  ? t('common.online')
+                  : t('common.offline')
               }}
             </span>
           </div>
@@ -313,7 +313,7 @@ const drawerVisible = ref(false);
           </Button>
           <Drawer
             v-model:visible="drawerVisible"
-            header="Drawer"
+            :header="t('nav.settings')"
             position="right"
             class="bg-primary-500"
           >
@@ -345,8 +345,9 @@ const drawerVisible = ref(false);
                   >Version: {{ settingsStore.uiVersion }}</span
                 >
 
-                <div class="flex flex-row items-center justify-center">
+                <div class="flex flex-row items-center justify-center gap-2">
                   <ThemeSelect show-text />
+                  <LanguageSelect />
                 </div>
                 <Select
                   v-if="botStore.botCount > 1"

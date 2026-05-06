@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
 import { FtWsMessageTypes } from '@/types/wsMessageTypes';
+
+const { t } = useI18n();
 
 const settingsStore = useSettingsStore();
 const colorStore = useColorStore();
@@ -25,13 +29,23 @@ const resetDynamicLayout = () => {
 
 <template>
   <Card class="mx-auto mt-3 p-4 max-w-4xl">
-    <template #title>FreqUI Settings</template>
+    <template #title>{{ t('settings.title') }}</template>
     <template #content>
       <div class="flex flex-col gap-4 text-start dark:text-surface-300">
         <p class="text-left">UI Version: {{ settingsStore.uiVersion }}</p>
 
         <div class="border border-surface-400 rounded-sm p-4 space-y-4">
-          <h4 class="text-xl font-semibold">UI settings</h4>
+          <h4 class="text-xl font-semibold">{{ t('settings.language') }}</h4>
+          <div class="space-y-1">
+            <LanguageSelect />
+            <small class="block text-surface-600 dark:text-surface-400">
+              {{ t('settings.languageHint') }}
+            </small>
+          </div>
+        </div>
+
+        <div class="border border-surface-400 rounded-sm p-4 space-y-4">
+          <h4 class="text-xl font-semibold">{{ t('settings.uiSection') }}</h4>
 
           <BaseCheckbox v-model="layoutStore.layoutLocked" class="space-y-1">
             Lock dynamic layouts
