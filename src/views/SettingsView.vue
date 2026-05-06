@@ -10,15 +10,15 @@ const colorStore = useColorStore();
 const layoutStore = useLayoutStore();
 
 const timezoneOptions = ['UTC', Intl.DateTimeFormat().resolvedOptions().timeZone];
-const openTradesOptions = [
-  { value: OpenTradeVizOptions.showPill, text: 'Show pill in icon' },
-  { value: OpenTradeVizOptions.asTitle, text: 'Show in title' },
-  { value: OpenTradeVizOptions.noOpenTrades, text: "Don't show open trades in header" },
-];
-const colorPreferenceOptions = [
-  { value: ColorPreferences.GREEN_UP, text: 'Green Up/Red Down' },
-  { value: ColorPreferences.RED_UP, text: 'Green Down/Red Up' },
-];
+const openTradesOptions = computed(() => [
+  { value: OpenTradeVizOptions.showPill, text: t('settings.openTradesShowPill') },
+  { value: OpenTradeVizOptions.asTitle, text: t('settings.openTradesAsTitle') },
+  { value: OpenTradeVizOptions.noOpenTrades, text: t('settings.openTradesNone') },
+]);
+const colorPreferenceOptions = computed(() => [
+  { value: ColorPreferences.GREEN_UP, text: t('settings.colorGreenUp') },
+  { value: ColorPreferences.RED_UP, text: t('settings.colorRedUp') },
+]);
 
 const resetDynamicLayout = () => {
   layoutStore.resetTradingLayout();
@@ -32,7 +32,7 @@ const resetDynamicLayout = () => {
     <template #title>{{ t('settings.title') }}</template>
     <template #content>
       <div class="flex flex-col gap-4 text-start dark:text-surface-300">
-        <p class="text-left">UI Version: {{ settingsStore.uiVersion }}</p>
+        <p class="text-left">{{ t('settings.uiVersion') }}: {{ settingsStore.uiVersion }}</p>
 
         <div class="border border-surface-400 rounded-sm p-4 space-y-4">
           <h4 class="text-xl font-semibold">{{ t('settings.language') }}</h4>
@@ -48,26 +48,25 @@ const resetDynamicLayout = () => {
           <h4 class="text-xl font-semibold">{{ t('settings.uiSection') }}</h4>
 
           <BaseCheckbox v-model="layoutStore.layoutLocked" class="space-y-1">
-            Lock dynamic layouts
+            {{ t('settings.lockDynamicLayouts') }}
             <template #hint>
-              Lock dynamic layouts, so they cannot move anymore. Can also be set from the navbar at
-              the top.
+              {{ t('settings.lockDynamicLayoutsHint') }}
             </template>
           </BaseCheckbox>
 
           <div class="flex flex-row items-center gap-2 space-y-2">
-            <Button severity="secondary" size="small" class="mb-0" @click="resetDynamicLayout"
-              >Reset layout</Button
-            >
-            <small class="block text-surface-600 dark:text-surface-400"
-              >Reset dynamic layouts to how they were.</small
-            >
+            <Button severity="secondary" size="small" class="mb-0" @click="resetDynamicLayout">
+              {{ t('settings.resetLayout') }}
+            </Button>
+            <small class="block text-surface-600 dark:text-surface-400">
+              {{ t('settings.resetLayoutHint') }}
+            </small>
           </div>
 
           <Divider />
 
           <div class="space-y-1">
-            <label class="block text-sm">Show open trades in header</label>
+            <label class="block text-sm">{{ t('settings.showOpenTradesInHeader') }}</label>
             <Select
               v-model="settingsStore.openTradesInTitle"
               :options="openTradesOptions"
@@ -76,82 +75,78 @@ const resetDynamicLayout = () => {
               size="small"
               class="w-full"
             />
-            <small class="text-surface-600 dark:text-surface-400"
-              >Decide if open trades should be visualized</small
-            >
+            <small class="text-surface-600 dark:text-surface-400">
+              {{ t('settings.openTradesHint') }}
+            </small>
           </div>
 
           <div class="space-y-1">
-            <label class="block text-sm">UTC Timezone</label>
+            <label class="block text-sm">{{ t('settings.utcTimezone') }}</label>
             <Select
               v-model="settingsStore.timezone"
               :options="timezoneOptions"
               class="w-full"
               size="small"
             />
-            <small class="text-surface-600 dark:text-surface-400"
-              >Select timezone (UTC is recommended as exchanges usually work in UTC)</small
-            >
+            <small class="text-surface-600 dark:text-surface-400">
+              {{ t('settings.timezoneHint') }}
+            </small>
           </div>
 
           <BaseCheckbox v-model="settingsStore.backgroundSync" class="space-y-1">
-            Background sync
-            <template #hint> Keep background sync running while other bots are selected. </template>
+            {{ t('settings.backgroundSync') }}
+            <template #hint> {{ t('settings.backgroundSyncHint') }} </template>
           </BaseCheckbox>
 
           <BaseCheckbox v-model="settingsStore.confirmDialog" class="space-y-1">
-            Show Confirm Dialog for Trade Exits
+            {{ t('settings.confirmDialogs') }}
             <template #hint
-              >Use confirmation dialogs when force-exiting a trade.<br />
-              This will also show <i-mdi-run-fast class="text-yellow-300 inline" />
+              >{{ t('settings.confirmDialogsHintLine1') }}<br />
+              {{ t('settings.confirmDialogsHintLine2') }}
+              <i-mdi-run-fast class="text-yellow-300 inline" />
               <i-mdi-alert class="text-yellow-300 inline" />
-              in the title bar.
+              {{ t('settings.confirmDialogsHintLine3') }}
             </template>
           </BaseCheckbox>
 
           <BaseCheckbox v-model="settingsStore.multiPaneButtonsShowText" class="space-y-1">
-            Show Text on Multi Pane Buttons
-            <template #hint
-              >Show text on multi pane buttons. If disabled, only shows images.</template
-            >
+            {{ t('settings.showTextOnMultiPane') }}
+            <template #hint>{{ t('settings.showTextOnMultiPaneHint') }}</template>
           </BaseCheckbox>
         </div>
 
         <div class="border border-surface-400 rounded-sm p-4 space-y-4">
-          <h4 class="text-lg font-semibold">Chart settings</h4>
+          <h4 class="text-lg font-semibold">{{ t('settings.chartSettings') }}</h4>
 
           <div class="space-y-1">
-            <label class="block text-sm">Chart scale Side</label>
+            <label class="block text-sm">{{ t('settings.chartScaleSide') }}</label>
             <div class="flex gap-4">
               <div class="flex items-center">
                 <RadioButton v-model="settingsStore.chartLabelSide" value="left" size="small" />
-                <label class="ml-2">Left</label>
+                <label class="ml-2">{{ t('settings.chartScaleLeft') }}</label>
               </div>
               <div class="flex items-center">
                 <RadioButton v-model="settingsStore.chartLabelSide" value="right" size="small" />
-                <label class="ml-2">Right</label>
+                <label class="ml-2">{{ t('settings.chartScaleRight') }}</label>
               </div>
             </div>
             <small class="text-surface-600 dark:text-surface-400">
-              Should the scale be displayed on the right or left?
+              {{ t('settings.chartScaleHint') }}
             </small>
           </div>
 
           <BaseCheckbox v-model="settingsStore.useHeikinAshiCandles" class="space-y-1">
-            Use Heikin Ashi candles
-            <template #hint>Use Heikin Ashi candles in your charts</template>
+            {{ t('settings.useHeikinAshi') }}
+            <template #hint>{{ t('settings.useHeikinAshiHint') }}</template>
           </BaseCheckbox>
 
           <BaseCheckbox v-model="settingsStore.useReducedPairCalls" class="space-y-1">
-            Only request necessary columns
-            <template #hint
-              >Can reduce the transfer size for large dataframes. May require additional calls if
-              the plot config changes.</template
-            >
+            {{ t('settings.reducedPairCalls') }}
+            <template #hint>{{ t('settings.reducedPairCallsHint') }}</template>
           </BaseCheckbox>
 
           <div>
-            <p>Default number of candles to display (defaults to 250)</p>
+            <p>{{ t('settings.defaultCandleCount') }}</p>
             <div class="flex flex-row gap-5 w-full items-center">
               <Slider
                 v-model="settingsStore.chartDefaultCandleCount"
@@ -171,7 +166,7 @@ const resetDynamicLayout = () => {
           </div>
 
           <div class="space-y-1">
-            <label class="block">Candle Color Preference</label>
+            <label class="block">{{ t('settings.candleColorPreference') }}</label>
             <div class="flex flex-row gap-5 items-center">
               <div
                 v-for="option in colorPreferenceOptions"
@@ -210,27 +205,29 @@ const resetDynamicLayout = () => {
         </div>
 
         <div class="border rounded-sm p-4 space-y-4">
-          <h4 class="text-lg font-semibold">Notification Settings</h4>
+          <h4 class="text-lg font-semibold">{{ t('settings.notificationSettings') }}</h4>
           <div class="space-y-2">
             <BaseCheckbox v-model="settingsStore.notifications[FtWsMessageTypes.entryFill]">
-              Entry notifications
+              {{ t('settings.entryNotifications') }}
             </BaseCheckbox>
             <BaseCheckbox v-model="settingsStore.notifications[FtWsMessageTypes.exitFill]">
-              Exit notifications
+              {{ t('settings.exitNotifications') }}
             </BaseCheckbox>
             <BaseCheckbox v-model="settingsStore.notifications[FtWsMessageTypes.entryCancel]">
-              Entry Cancel notifications
+              {{ t('settings.entryCancelNotifications') }}
             </BaseCheckbox>
             <BaseCheckbox v-model="settingsStore.notifications[FtWsMessageTypes.exitCancel]">
-              Exit Cancel notifications
+              {{ t('settings.exitCancelNotifications') }}
             </BaseCheckbox>
           </div>
         </div>
 
         <div class="border rounded-sm p-4 space-y-4">
-          <h4 class="text-lg font-semibold">Backtesting settings</h4>
+          <h4 class="text-lg font-semibold">{{ t('settings.backtestingSettings') }}</h4>
           <div>
-            <label for="backtestMetrics" class="block text-sm">Backtesting metrics</label>
+            <label for="backtestMetrics" class="block text-sm">
+              {{ t('settings.backtestingMetrics') }}
+            </label>
             <MultiSelect
               id="backtestMetrics"
               v-model="settingsStore.backtestAdditionalMetrics"
@@ -241,9 +238,9 @@ const resetDynamicLayout = () => {
               size="small"
               display="chip"
             />
-            <small class="text-surface-600 dark:text-surface-400"
-              >Select which metrics should be shown on a per pair / tag basis.</small
-            >
+            <small class="text-surface-600 dark:text-surface-400">
+              {{ t('settings.backtestingMetricsHint') }}
+            </small>
           </div>
         </div>
       </div>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
 import ChartView from '@/views/ChartsView.vue';
+
+const { t } = useI18n();
 
 const botStore = useBotStore();
 const pairlistStore = usePairlistConfigStore();
@@ -54,7 +58,7 @@ watch(
       </div>
     </div>
     <div v-else>
-      <p>Evaluation returned 0 pairs</p>
+      <p>{{ t('pairlistConfig.noResults') }}</p>
     </div>
   </div>
 </template>

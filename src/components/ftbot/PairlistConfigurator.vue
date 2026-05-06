@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
 import type { Pairlist } from '@/types';
 import { useSortable, moveArrayElement } from '@vueuse/integrations/useSortable';
+
+const { t } = useI18n();
 
 const botStore = useBotStore();
 const pairlistStore = usePairlistConfigStore();
@@ -113,13 +117,13 @@ if (pairlistStore.whitelist.length > 0) {
       <PairlistConfigActions />
       <div class="border rounded-sm border-surface-500 p-2 mb-2">
         <div class="flex items-center gap-2 my-2">
-          <span class="col-auto">Stake currency: </span>
+          <span class="col-auto">{{ t('pairlistConfig.stakeCurrency') }} </span>
           <InputText v-model="pairlistStore.stakeCurrency" size="small" />
         </div>
 
         <div class="mb-2 border rounded-sm border-surface-500 p-2 text-start">
           <BaseCheckbox v-model="pairlistStore.customExchange" class="mb-2">
-            Custom Exchange
+            {{ t('pairlistConfig.customExchange') }}
           </BaseCheckbox>
           <Transition name="fade">
             <ExchangeSelect
@@ -135,13 +139,13 @@ if (pairlistStore.whitelist.length > 0) {
         class="my-2"
         severity="warn"
       >
-        First entry in the pairlist must be a Generating pairlist, like StaticPairList or
-        VolumePairList.
+        {{ t('pairlistConfig.firstMustBeGenerator') }}
       </Message>
       <div
         ref="pairlistConfigsEl"
         class="flex flex-col grow relative border rounded-sm border-surface-500 p-1 gap-2 min-h-32"
         :class="{ empty: configEmpty }"
+        :style="{ '--ft-pairlist-drop-hint': `'${t('pairlistConfig.dragHere')}'` }"
       >
         <PairlistConfigItem
           v-for="(pairlist, i) in pairlistStore.config.pairlists"
@@ -158,11 +162,15 @@ if (pairlistStore.whitelist.length > 0) {
         class="mb-2"
         size="small"
         :allow-empty="false"
-        option-label="value"
+        option-label="text"
         option-value="value"
         :options="[
-          { value: 'Config' },
-          { value: 'Results', disabled: pairlistStore.whitelist.length === 0 },
+          { value: 'Config', text: t('pairlistConfig.config') },
+          {
+            value: 'Results',
+            text: t('pairlistConfig.results'),
+            disabled: pairlistStore.whitelist.length === 0,
+          },
         ]"
         option-disabled="disabled"
       >
@@ -194,7 +202,7 @@ if (pairlistStore.whitelist.length > 0) {
 }
 
 .empty:after {
-  content: 'Drag pairlist here';
+  content: var(--ft-pairlist-drop-hint);
   position: absolute;
   align-self: center;
   font-size: 1.1rem;
